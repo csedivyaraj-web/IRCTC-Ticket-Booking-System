@@ -113,12 +113,14 @@ public class App {
                             UserBookingService loginService =
                                     new UserBookingService(userToLogin);
 
-                            if (Boolean.TRUE.equals(loginService.loginUser())) {
+                            if (!Boolean.TRUE.equals(loginService.loginUser())) {
+                                System.out.println("Invalid username or password!");
+                            } else if (loginService.isCurrentUserBlocked()) {
+                                System.out.println("Your account is blocked. Contact the admin.");
+                            } else {
                                 userBookingService = loginService;
                                 isloggedin = true;
                                 System.out.println("Login successful!");
-                            } else {
-                                System.out.println("Invalid username or password!");
                             }
                         } catch (IOException ex) {
                             System.out.println("Login failed!");

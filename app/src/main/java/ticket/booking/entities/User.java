@@ -9,6 +9,7 @@ public class User {
     private String hashPassword;
     private List<Ticket> ticketsBooked;
     private String userId;
+    private boolean blocked;
 
     public User(String name, String password, String hashPassword, List<Ticket> ticketsBooked, String userId) {
         this.name = name;
@@ -68,6 +69,9 @@ public class User {
     public void setUserId(String userId) {
         this.userId = userId;
     }
+
+    public boolean isBlocked() { return blocked; }
+    public void setBlocked(boolean blocked) { this.blocked = blocked; }
 
     @JsonIgnore
     public String getHashedPassword() {

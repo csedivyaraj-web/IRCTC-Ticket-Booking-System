@@ -1,13 +1,12 @@
 package ticket.booking;
 
+import ticket.booking.entities.User;
+import ticket.booking.services.UserBookingService;
 import ticket.booking.services.AdminService;
-
 import java.io.IOException;
 import java.util.Scanner;
-
 import ticket.booking.entities.Train;
 import ticket.booking.services.TrainService;
-
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -50,6 +49,11 @@ public class AdminApp {
             System.out.println("2. View trains");
             System.out.println("3. Edit train");
             System.out.println("4. Remove train");
+            System.out.println("5. View users");
+            System.out.println("6. Block user");
+            System.out.println("7. Unblock user");
+
+
             while (!option.equals("0")) {
                 System.out.println("\n1. Add train");
                 System.out.println("0. Exit");
@@ -209,6 +213,33 @@ public class AdminApp {
             }
         } catch (IOException ex) {
             System.out.println("Could not remove the train.");
+        }
+    }
+
+    private static void viewUsers() {
+        try {
+            for (User u : new UserBookingService().getAllUsers()) {
+                System.out.println(u.getname() + " | tickets: " + u.getTicketsBooked().size()
+                        + (u.isBlocked() ? " | BLOCKED" : ""));
+                u.printTickets();
+            }
+        } catch (IOException ex) {
+            System.out.println("Could not read the users.");
+        }
+    }
+
+    private static void changeBlock(Scanner scanner, boolean block) {
+        System.out.println("Username");
+        String name = scanner.next();
+
+        try {
+            if (new UserBookingService().setBlocked(name, block)) {
+                System.out.println(block ? "User blocked!" : "User unblocked!");
+            } else {
+                System.out.println("User not found!");
+            }
+        } catch (IOException ex) {
+            System.out.println("Could not update the user.");
         }
     }
 }

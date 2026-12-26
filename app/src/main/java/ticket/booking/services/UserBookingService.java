@@ -54,6 +54,8 @@ public class UserBookingService {
 
     public Boolean signUp(User user1)
     {
+        if (!reload()) return false;
+
         boolean taken = userList.stream()
                 .anyMatch(u -> u.getname().equalsIgnoreCase(user1.getname()));
 
@@ -81,6 +83,8 @@ public class UserBookingService {
 
     public void fetchBooking()
     {
+        reload();
+
         Optional<User> user1 = userList.stream().filter(user2 -> user2.getname().equalsIgnoreCase(user.getname()) &&
                 UserServiceUtil.checkPassword(user.getPassword(),user2.getHashedPassword())).findFirst();
 
@@ -92,6 +96,8 @@ public class UserBookingService {
 
     public Boolean cancelBooking(String ticketId)
     {
+        if (!reload()) return false;
+
         Optional<User> userOptional = userList.stream().filter(user1 -> user1.getname().equalsIgnoreCase(user.getname()) &&
                 UserServiceUtil.checkPassword(user.getPassword(), user1.getHashedPassword())).findFirst();
 
@@ -153,10 +159,13 @@ public class UserBookingService {
     public Boolean bookTrainSeat(Train train, int row, int seat,
                                  String source, String destination, String date)
     {
+
+        if (!reload()) return false;
+
         Optional<User> userOptional = userList.stream().filter(user1 -> user1.getname().equalsIgnoreCase(user.getname()) &&
                 UserServiceUtil.checkPassword(user.getPassword(), user1.getHashedPassword())).findFirst();
 
-        if (!userOptional.isPresent()) return false;
+        if (!userOptional.isPresent() || userOptional.get().isBlocked()) return false;
 
         try {
             TrainService trainService = new TrainService();
@@ -181,5 +190,44 @@ public class UserBookingService {
         catch (IOException ex) {
             return false;
         }
+    }
+
+    // re-read users.json so changes made by the other app are not lost
+    private boolean reload()
+    {
+        try {
+            loadUsers();
+            return true;
+        }
+        catch (IOException ex) {
+            return false;
+        }
+    }
+
+    public List<User> getAllUsers()
+    {
+        return userList;
+    }
+
+    public boolean setBlocked(String name, boolean blocked) throws IOException
+    {
+        loadUsers();
+        for (User u : userList)
+        {
+            if (u.getname().equalsIgnoreCase(name))
+            {
+                u.setBlocked(blocked);
+                saveUserListToFile();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean isCurrentUserBlocked()
+    {
+        reload();
+        return userList.stream()
+                .anyMatch(u -> u.getname().equalsIgnoreCase(user.getname()) && u.isBlocked());
     }
 }
