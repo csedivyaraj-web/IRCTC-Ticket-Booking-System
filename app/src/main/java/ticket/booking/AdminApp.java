@@ -61,15 +61,14 @@ public class AdminApp {
                     editTrain(scanner);}
                 else if (option.equals("4")) {
                     removeTrain(scanner);}
-                else if (!option.equals("0")) {
-                    System.out.println("Invalid option!");}
-
                 else if (option.equals("5")) {
                     viewUsers();}
                 else if (option.equals("6")) {
                     changeBlock(scanner, true);}
                 else if (option.equals("7")) {
                     changeBlock(scanner, false);}
+                else if (!option.equals("0")) {
+                    System.out.println("Invalid option!");}
 
             }
         } catch (IOException ex) {
