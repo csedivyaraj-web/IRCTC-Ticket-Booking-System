@@ -261,8 +261,8 @@ public class App {
                                 String date = scanner.next();
 
                                 try {
-                                    if (java.time.LocalDate.parse(date).isBefore(java.time.LocalDate.now())) {
-                                        System.out.println("Date cannot be in the past!");
+                                    if (!java.time.LocalDate.parse(date).isAfter(java.time.LocalDate.now())) {
+                                        System.out.println("Travel date must be after today!");
                                         break;
                                     }
                                 } catch (java.time.format.DateTimeParseException ex) {
