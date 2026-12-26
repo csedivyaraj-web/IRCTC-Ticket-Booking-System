@@ -46,16 +46,10 @@ public class AdminApp {
             System.out.println("Welcome, " + name);
 
             String option = "";
-            System.out.println("2. View trains");
-            System.out.println("3. Edit train");
-            System.out.println("4. Remove train");
-            System.out.println("5. View users");
-            System.out.println("6. Block user");
-            System.out.println("7. Unblock user");
-
 
             while (!option.equals("0")) {
-                System.out.println("\n1. Add train");
+                System.out.println("\n1. Add train  2. View trains  3. Edit train  4. Remove train");
+                System.out.println("5. View users  6. Block user  7. Unblock user");
                 System.out.println("0. Exit");
                 option = scanner.next();
 
@@ -69,6 +63,13 @@ public class AdminApp {
                     removeTrain(scanner);}
                 else if (!option.equals("0")) {
                     System.out.println("Invalid option!");}
+
+                else if (option.equals("5")) {
+                    viewUsers();}
+                else if (option.equals("6")) {
+                    changeBlock(scanner, true);}
+                else if (option.equals("7")) {
+                    changeBlock(scanner, false);}
 
             }
         } catch (IOException ex) {
