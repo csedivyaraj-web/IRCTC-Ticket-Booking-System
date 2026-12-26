@@ -87,4 +87,16 @@ public class TrainService{
         }
         return false;
     }
+
+    public boolean addTrain(Train train) throws IOException
+    {
+        boolean exists = trainList.stream()
+                .anyMatch(t -> t.getTrainId().equalsIgnoreCase(train.getTrainId()));
+
+        if (exists) return false;
+
+        trainList.add(train);
+        objectMapper.writerWithDefaultPrettyPrinter().writeValue(new File(TRAIN_PATH), trainList);
+        return true;
+    }
 }
