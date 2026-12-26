@@ -1,6 +1,6 @@
 # IRCTC Ticket Booking System
 
-A console-based train ticket booking application written in Java and built with Gradle. It is inspired by IRCTC, stores its data in JSON files and needs no database. It is a learning project and is not affiliated with IRCTC.
+A console-based train ticket booking system written in Java and built with Gradle. It is inspired by IRCTC, stores its data in JSON files and needs no database. It has two apps in one project: a **user app** for booking tickets and an **admin app**, which is in early development. It is a learning project and is not affiliated with IRCTC.
 
 ## Goals
 
@@ -8,8 +8,11 @@ A console-based train ticket booking application written in Java and built with 
 - Read and write JSON data with Jackson.
 - Store passwords safely using BCrypt hashing.
 - Build and run a Java project with Gradle.
+- Grow into a two-sided system where admins manage trains and users.
 
 ## Features
+
+### User app
 
 - Sign up, with duplicate usernames rejected (case-insensitive)
 - Login with BCrypt password verification
@@ -18,6 +21,20 @@ A console-based train ticket booking application written in Java and built with 
 - View your booked tickets
 - Cancel a ticket, which frees its seat
 - Data is kept between runs
+
+### Admin app
+
+- One-time creation of the admin account on first run
+- Admin login with BCrypt password verification
+
+### Planned for the admin app
+
+- [ ] Add trains
+- [ ] View and edit trains
+- [ ] Remove trains and handle their booked tickets
+- [ ] View users and their bookings
+- [ ] Block and unblock users
+- [ ] Booking limits
 
 ## Tech stack
 
@@ -38,18 +55,22 @@ IRCTC-Ticket-Booking-System/
 │   ├── build.gradle
 │   └── src/
 │       ├── main/java/ticket/booking/
-│       │   ├── App.java                    # Entry point and menu
+│       │   ├── App.java                    # User app
+│       │   ├── AdminApp.java               # Admin app
 │       │   ├── entities/
 │       │   │   ├── User.java
+│       │   │   ├── Admin.java
 │       │   │   ├── Train.java
 │       │   │   └── Ticket.java
 │       │   ├── services/
 │       │   │   ├── UserBookingService.java # Signup, login, booking, cancellation
-│       │   │   └── TrainService.java       # Train search and seats
+│       │   │   ├── TrainService.java       # Train search and seats
+│       │   │   └── AdminService.java       # Admin setup and login
 │       │   ├── util/
 │       │   │   └── UserServiceUtil.java    # Password hashing
 │       │   └── localDb/
 │       │       ├── users.json              # Users and their tickets
+│       │       ├── admins.json             # Admin account
 │       │       └── trains.json             # Trains, stations and seats
 │       └── test/java/org/example/
 │           └── AppTest.java
@@ -59,6 +80,7 @@ IRCTC-Ticket-Booking-System/
 ├── gradle.properties
 ├── gradlew
 ├── gradlew.bat
+├── README.md
 └── settings.gradle
 ```
 
@@ -66,12 +88,15 @@ IRCTC-Ticket-Booking-System/
 
 ```mermaid
 flowchart LR
-    App["App (menu)"] --> UBS[UserBookingService]
+    App["App (user)"] --> UBS[UserBookingService]
     App --> Util[UserServiceUtil]
+    AdminApp["AdminApp (admin)"] --> AS[AdminService]
     UBS --> Util
+    AS --> Util
     UBS --> TS[TrainService]
     UBS --> Users[(users.json)]
     TS --> Trains[(trains.json)]
+    AS --> Admins[(admins.json)]
 ```
 
 Java field names such as `trainId` are saved in JSON as `train_id`, using Jackson's `SNAKE_CASE` naming strategy.
@@ -105,7 +130,7 @@ cd IRCTC-Ticket-Booking-System
 .\gradlew.bat test
 ```
 
-### Run
+### Run the user app
 
 ```bash
 # Linux / macOS
@@ -117,9 +142,23 @@ cd IRCTC-Ticket-Booking-System
 .\gradlew.bat run -q --console=plain
 ```
 
-In IntelliJ IDEA, open the project root, wait for the Gradle sync, then run `main()` in `App.java`.
+### Run the admin app
+
+```bash
+# Linux / macOS
+./gradlew runAdmin -q --console=plain
+```
+
+```powershell
+# Windows
+.\gradlew.bat runAdmin -q --console=plain
+```
+
+In IntelliJ IDEA, open the project root, wait for the Gradle sync, then run `main()` in `App.java` or `AdminApp.java`.
 
 ## Usage
+
+### User app
 
 | Option | Action | Login needed |
 |---|---|---|
@@ -132,6 +171,10 @@ In IntelliJ IDEA, open the project root, wait for the Gradle sync, then run `mai
 | 7 | Exit | No |
 
 Usernames, passwords and station names must each be a single word. Row and column numbers start at 0. Dates use the `yyyy-mm-dd` format.
+
+### Admin app
+
+On the first run, create the admin username and password, then log in with them. Later runs ask only for the login. The menu currently offers `0` to exit.
 
 ### Sample routes
 
@@ -147,16 +190,17 @@ See `trains.json` for all 10 trains.
 
 ## Data files
 
-- `../../Downloads/users.json` starts as an empty list: `[]`.
+- `users.json` and `admins.json` start as empty lists: `[]`.
 - Each train has 4 rows of 6 seats, where `0` is free and `1` is booked.
-- Running the app changes both files. Reset them before committing, so test accounts and bookings are not pushed.
+- Running the apps changes these files. Before committing, set `users.json` and `admins.json` back to `[]` and reset booked seats in `trains.json`.
 
 ## Known limitations
 
 - A booked seat is blocked for all travel dates.
 - Data is stored in local files, so it is not safe for several users at the same time.
-- The password is visible while you type it.
+- Passwords are visible while you type them.
 - Nothing is printed when you have no bookings.
+- Anyone who can edit or empty `admins.json` can take over the admin account.
 - The test only checks the startup greeting.
 
 ## Acknowledgements
