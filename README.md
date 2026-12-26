@@ -1,6 +1,6 @@
 # IRCTC Ticket Booking System
 
-A console-based train ticket booking system written in Java and built with Gradle. It is inspired by IRCTC, stores its data in JSON files and needs no database. It has two apps in one project: a **user app** for booking tickets and an **admin app**, which is in early development. It is a learning project and is not affiliated with IRCTC.
+A console-based train ticket booking system written in Java and built with Gradle. It is inspired by IRCTC, stores its data in JSON files and needs no database. It has two apps in one project: a **user app** for booking tickets and an **admin app** for managing trains and users. It is a learning project and is not affiliated with IRCTC.
 
 ## Goals
 
@@ -17,7 +17,7 @@ A console-based train ticket booking system written in Java and built with Gradl
 - Sign up, with duplicate usernames rejected (case-insensitive)
 - Login with BCrypt password verification
 - Search trains by source and destination, respecting station order
-- View the seat matrix and book a free seat for today or a future date
+- View the seat matrix and book a free seat for a date after today
 - View your booked tickets
 - Cancel a ticket, which frees its seat
 - Data is kept between runs
@@ -26,14 +26,13 @@ A console-based train ticket booking system written in Java and built with Gradl
 
 - One-time creation of the admin account on first run
 - Admin login with BCrypt password verification
+- Add, view and edit trains (train number and station times)
+- Remove trains that have no booked seats
+- View users and their bookings
+- Block and unblock users (blocked users cannot log in or book)
 
-### Planned for the admin app
+### Planned
 
-- [ ] Add trains
-- [ ] View and edit trains
-- [ ] Remove trains and handle their booked tickets
-- [ ] View users and their bookings
-- [ ] Block and unblock users
 - [ ] Booking limits
 
 ## Tech stack
@@ -54,6 +53,8 @@ flowchart LR
     App["App (user)"] --> UBS[UserBookingService]
     App --> Util[UserServiceUtil]
     AdminApp["AdminApp (admin)"] --> AS[AdminService]
+    AdminApp --> TS[TrainService]
+    AdminApp --> UBS
     UBS --> Util
     AS --> Util
     UBS --> TS[TrainService]
@@ -81,7 +82,7 @@ IRCTC-Ticket-Booking-System/
 │       │   │   └── Ticket.java
 │       │   ├── services/
 │       │   │   ├── UserBookingService.java # Signup, login, booking, cancellation
-│       │   │   ├── TrainService.java       # Train search and seats
+│       │   │   ├── TrainService.java       # Train search, seats and management
 │       │   │   └── AdminService.java       # Admin setup and login
 │       │   ├── util/
 │       │   │   └── UserServiceUtil.java    # Password hashing
@@ -174,7 +175,18 @@ Usernames, passwords and station names must each be a single word. Row and colum
 
 ### Admin app
 
-On the first run, create the admin username and password, then log in with them. Later runs ask only for the login. The menu currently offers `0` to exit.
+On the first run, create the admin username and password, then log in with them. Later runs ask only for the login. Then choose from the menu:
+
+| Option | Action |
+|---|---|
+| 1 | Add a train |
+| 2 | View trains |
+| 3 | Edit a train |
+| 4 | Remove a train |
+| 5 | View users and their bookings |
+| 6 | Block a user |
+| 7 | Unblock a user |
+| 0 | Exit |
 
 ### Sample routes
 
@@ -192,7 +204,7 @@ See `trains.json` for all 10 trains.
 
 - `users.json` and `admins.json` start as empty lists: `[]`.
 - Each train has 4 rows of 6 seats, where `0` is free and `1` is booked.
-- Running the apps changes these files. Before committing, set `users.json` and `admins.json` back to `[]` and reset booked seats in `trains.json`.
+- Running the apps changes these files. Before committing, set `users.json` and `admins.json` back to `[]` and reset booked seats in `trains.json`. Also undo any test trains you added, edited or removed.
 
 ## Known limitations
 
