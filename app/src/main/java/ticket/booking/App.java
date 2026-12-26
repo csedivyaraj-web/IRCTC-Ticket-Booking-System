@@ -242,14 +242,14 @@ public class App {
 //                                    trainSelectedForBooking, row, col
 //                            );
 
-                            if (Boolean.TRUE.equals(booked)) {
-                                System.out.println(
-                                        "Booked! Enjoy your journey"
-                                );
-                            } else {
-                                System.out.println("Can't book this seat");
-                            }
-                            break;
+//                            if (Boolean.TRUE.equals(booked)) {
+//                                System.out.println(
+//                                        "Booked! Enjoy your journey"
+//                                );
+//                            } else {
+//                                System.out.println("Can't book this seat");
+//                            }
+//                            break;
 
                         case 6:
                             System.out.println("Enter your Ticket ID to cancel");
