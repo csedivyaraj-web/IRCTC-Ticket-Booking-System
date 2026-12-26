@@ -47,6 +47,23 @@ A console-based train ticket booking system written in Java and built with Gradl
 | JUnit 4.13.2 | Testing |
 | Guava 33.7.2 | Declared dependency, not used by the current code |
 
+## How it works
+
+```mermaid
+flowchart LR
+    App["App (user)"] --> UBS[UserBookingService]
+    App --> Util[UserServiceUtil]
+    AdminApp["AdminApp (admin)"] --> AS[AdminService]
+    UBS --> Util
+    AS --> Util
+    UBS --> TS[TrainService]
+    UBS --> Users[(users.json)]
+    TS --> Trains[(trains.json)]
+    AS --> Admins[(admins.json)]
+```
+
+Java field names such as `trainId` are saved in JSON as `train_id`, using Jackson's `SNAKE_CASE` naming strategy.
+
 ## Project structure
 
 ```text
@@ -83,23 +100,6 @@ IRCTC-Ticket-Booking-System/
 ├── README.md
 └── settings.gradle
 ```
-
-## How it works
-
-```mermaid
-flowchart LR
-    App["App (user)"] --> UBS[UserBookingService]
-    App --> Util[UserServiceUtil]
-    AdminApp["AdminApp (admin)"] --> AS[AdminService]
-    UBS --> Util
-    AS --> Util
-    UBS --> TS[TrainService]
-    UBS --> Users[(users.json)]
-    TS --> Trains[(trains.json)]
-    AS --> Admins[(admins.json)]
-```
-
-Java field names such as `trainId` are saved in JSON as `train_id`, using Jackson's `SNAKE_CASE` naming strategy.
 
 ## Getting started
 
