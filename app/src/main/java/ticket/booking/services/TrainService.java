@@ -1,6 +1,8 @@
 package ticket.booking.services;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ticket.booking.entities.Train;
 
@@ -11,7 +13,11 @@ import java.util.stream.Collectors;
 
 public class TrainService{
     private List<Train> trainList;
-    private ObjectMapper objectMapper = new ObjectMapper();
+    private ObjectMapper objectMapper = new ObjectMapper()
+            .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+
     private String TRAIN_PATH = "app/src/main/java/ticket/booking/localDb/trains.json";
 
     public TrainService() throws IOException
@@ -35,5 +41,50 @@ public class TrainService{
         int destIndex = stationOrder.indexOf(dest.toLowerCase());
 
         return sourceIndex != -1 && destIndex != -1 && sourceIndex < destIndex;
+    }
+
+    public List<List<Integer>> getSeats(String trainId)
+    {
+        return trainList.stream()
+                .filter(train -> train.getTrainId().equals(trainId))
+                .map(Train::getSeats) // shorter way for .map(train -> train.getseats())
+                .findFirst()
+                .orElse(new java.util.ArrayList<>());
+    }
+
+    public boolean bookSeat(String trainId, int row, int seat) throws IOException
+    {
+        List<List<Integer>> seats = getSeats(trainId);
+
+        if (row < 0 || row >= seats.size() || seat < 0 || seat >= seats.get(row).size()
+                || seats.get(row).get(seat) != 0)
+        {
+            return false;
+        }
+
+        seats.get(row).set(seat, 1);
+        objectMapper.writerWithDefaultPrettyPrinter().writeValue(new File(TRAIN_PATH), trainList);
+        return true;
+    }
+
+    public boolean freeSeat(String trainId, int row, int seat) throws IOException
+    {
+        for (Train train : trainList)
+        {
+            if (train.getTrainId().equals(trainId))
+            {
+                List<List<Integer>> seats = train.getSeats();
+
+                if (row < 0 || row >= seats.size() || seat < 0 || seat >= seats.get(row).size())
+                {
+                    return false;
+                }
+
+                seats.get(row).set(seat, 0);
+                objectMapper.writerWithDefaultPrettyPrinter().writeValue(new File(TRAIN_PATH), trainList);
+                return true;
+            }
+        }
+        return false;
     }
 }

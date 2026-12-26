@@ -7,6 +7,8 @@ public class Ticket {
      private String destination;
      private String dateOfTravel;
      private Train train;
+     private Integer row;
+     private Integer seat;
 
      public Ticket(){}
 
@@ -28,6 +30,11 @@ public class Ticket {
      public String getTicketId(){
           return ticketId;
      }
+
+     public Integer getRow(){ return row; }
+     public Integer getSeat(){ return seat; }
+     public void setRow(Integer row){ this.row = row; }
+     public void setSeat(Integer seat){ this.seat = seat; }
 
      public String getSource(){
           return source;

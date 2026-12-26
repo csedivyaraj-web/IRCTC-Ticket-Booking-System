@@ -1,16 +1,19 @@
 package ticket.booking.services;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import ticket.booking.entities.Ticket;
 import ticket.booking.entities.Train;
 import ticket.booking.entities.User;
 import ticket.booking.util.UserServiceUtil;
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+
 
 public class UserBookingService {
     //private but global across all UserBookingSer --user
@@ -18,7 +21,9 @@ public class UserBookingService {
     private static final String USER_PATH = "app/src/main/java/ticket/booking/localDb/users.json";
     private List<User> userList;
     private List<Train> available_trains;
-    private static final ObjectMapper objectMapper = new ObjectMapper();
+    private static final ObjectMapper objectMapper = new ObjectMapper()
+            .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
 
     public UserBookingService(User usr) throws IOException//suppose file not found can throw IOexception and caller may catch it
@@ -34,8 +39,8 @@ public class UserBookingService {
 
     private List<User> loadUsers() throws IOException
     {
-        File users = new File(USER_PATH);//converts JSON to plain text
-        return objectMapper.readValue(users, new TypeReference<List<User>>(){});//deserialization Runtime resolving the type
+        File users = new File(USER_PATH);//converts JSON to plain textreturn objectMapper.readValue(users, new TypeReference<List<User>>(){});//deserialization Runtime resolving the type
+        return userList = objectMapper.readValue(users, new TypeReference<List<User>>(){});
     }
 
     public Boolean loginUser()
@@ -49,15 +54,19 @@ public class UserBookingService {
 
     public Boolean signUp(User user1)
     {
-        try {
-            userList.add(user1);
-            saveUserListToFile();
-            return Boolean.TRUE;
-        }
+        boolean taken = userList.stream()
+                .anyMatch(u -> u.getname().equalsIgnoreCase(user1.getname()));
 
-        catch (IOException ex)
-        {
-            return Boolean.FALSE;
+        if (taken) return false;
+
+        userList.add(user1);
+        try {
+            saveUserListToFile();
+            return true;
+        }
+        catch (IOException ex) {
+            userList.remove(user1);   // undo if saving fails
+            return false;
         }
     }
 
@@ -83,24 +92,41 @@ public class UserBookingService {
 
     public Boolean cancelBooking(String ticketId)
     {
-        Optional<User> userOptional = userList.stream().filter(user1 -> user1.getname().equals(user.getname()) &&
-                UserServiceUtil.checkPassword(user.getPassword() , user1.getHashedPassword())).findFirst();
+        Optional<User> userOptional = userList.stream().filter(user1 -> user1.getname().equalsIgnoreCase(user.getname()) &&
+                UserServiceUtil.checkPassword(user.getPassword(), user1.getHashedPassword())).findFirst();
 
-        if (userOptional.isPresent())
-        {
-            //cancellation
-            Optional<Ticket> ticketOptional = userOptional.get().getTicketsBooked().stream().
-                    filter(ticket -> ticket.getTicketId().equals(ticketId)).findFirst();
+        if (!userOptional.isPresent()) return false;
 
-            if (ticketOptional.isPresent())
+        List<Ticket> tickets = userOptional.get().getTicketsBooked();
+        Optional<Ticket> ticketOptional = tickets.stream()
+                .filter(t -> t.getTicketId().equals(ticketId)).findFirst();
+
+        if (!ticketOptional.isPresent()) return false;
+
+        Ticket ticket = ticketOptional.get();
+        tickets.remove(ticket);
+
+        try {
+            saveUserListToFile();   // save the cancellation first
+
+            if (ticket.getTrain() != null && ticket.getRow() != null && ticket.getSeat() != null
+                    && !new TrainService().freeSeat(ticket.getTrain().getTrainId(), ticket.getRow(), ticket.getSeat()))
             {
-                userOptional.get().getTicketsBooked().remove(ticketOptional.get());
-                return Boolean.TRUE;
+                throw new IOException("Seat not found");
             }
-            return Boolean.FALSE;
+            return true;
         }
-
-        return Boolean.FALSE;
+        catch (IOException ex)
+        {
+            tickets.add(ticket);    // undo if anything failed
+            try {
+                saveUserListToFile();
+            }
+            catch (IOException restoreFailed) {
+                System.out.println("Could not restore ticket " + ticketId);
+            }
+            return false;
+        }
     }
 
     public List<Train> getTrains(String source  ,String dest)
@@ -116,10 +142,44 @@ public class UserBookingService {
     }
 
     public List<List<Integer>> fetchSeats(Train trainSelectedForBooking) {
-        return trainSelectedForBooking.getSeats();
+        try {
+            return new TrainService().getSeats(trainSelectedForBooking.getTrainId());   // latest seats from file
+        }
+        catch (IOException ex) {
+            return new ArrayList<>();
+        }
     }
 
-//    public Boolean bookTrainSeat(Train trainSelectedForBooking, int row, int col) {
-//        trainSelectedForBooking.;
-//    }
+    public Boolean bookTrainSeat(Train train, int row, int seat,
+                                 String source, String destination, String date)
+    {
+        Optional<User> userOptional = userList.stream().filter(user1 -> user1.getname().equalsIgnoreCase(user.getname()) &&
+                UserServiceUtil.checkPassword(user.getPassword(), user1.getHashedPassword())).findFirst();
+
+        if (!userOptional.isPresent()) return false;
+
+        try {
+            TrainService trainService = new TrainService();
+            if (!trainService.bookSeat(train.getTrainId(), row, seat)) return false;
+
+            Ticket ticket = new Ticket(UUID.randomUUID().toString(), userOptional.get().getUserId(),
+                    source, destination, date, train);
+            ticket.setRow(row);
+            ticket.setSeat(seat);
+            userOptional.get().getTicketsBooked().add(ticket);
+
+            try {
+                saveUserListToFile();
+            }
+            catch (IOException ex) {
+                userOptional.get().getTicketsBooked().remove(ticket);
+                trainService.freeSeat(train.getTrainId(), row, seat);   // undo
+                return false;
+            }
+            return true;
+        }
+        catch (IOException ex) {
+            return false;
+        }
+    }
 }
