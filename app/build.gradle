@@ -46,3 +46,9 @@ tasks.withType(JavaExec).configureEach {
     standardInput = System.in
     workingDir = rootDir
 }
+
+tasks.register('runAdmin', JavaExec) {
+    group = 'application'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'ticket.booking.AdminApp'
+}
