@@ -126,4 +126,20 @@ public class TrainService{
         }
         return false;
     }
+
+    public boolean hasBookedSeats(String trainId)
+    {
+        return trainList.stream()
+                .filter(train -> train.getTrainId().equalsIgnoreCase(trainId))
+                .flatMap(train -> train.getSeats().stream())
+                .anyMatch(row -> row.contains(1));
+    }
+
+    public boolean removeTrain(String trainId) throws IOException
+    {
+        if (!trainList.removeIf(train -> train.getTrainId().equalsIgnoreCase(trainId))) return false;
+
+        objectMapper.writerWithDefaultPrettyPrinter().writeValue(new File(TRAIN_PATH), trainList);
+        return true;
+    }
 }

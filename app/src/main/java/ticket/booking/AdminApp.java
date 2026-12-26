@@ -49,21 +49,23 @@ public class AdminApp {
             String option = "";
             System.out.println("2. View trains");
             System.out.println("3. Edit train");
+            System.out.println("4. Remove train");
             while (!option.equals("0")) {
                 System.out.println("\n1. Add train");
                 System.out.println("0. Exit");
                 option = scanner.next();
 
                 if (option.equals("1")) {
-                    addTrain(scanner);
-                }
+                    addTrain(scanner);}
                  else if (option.equals("2")) {
                     viewTrains();}
                 else if (option.equals("3")) {
                     editTrain(scanner);}
+                else if (option.equals("4")) {
+                    removeTrain(scanner);}
                 else if (!option.equals("0")) {
-                    System.out.println("Invalid option!");
-                }
+                    System.out.println("Invalid option!");}
+
             }
         } catch (IOException ex) {
             System.out.println("Could not read or save admins.json");
@@ -178,6 +180,35 @@ public class AdminApp {
             System.out.println("Invalid time!");
         } catch (IOException ex) {
             System.out.println("Could not save the train.");
+        }
+    }
+
+
+    private static void removeTrain(Scanner scanner) {
+        System.out.println("Train ID to remove");
+        String trainId = scanner.next();
+
+        try {
+            TrainService trainService = new TrainService();
+
+            if (trainService.hasBookedSeats(trainId)) {
+                System.out.println("Cannot remove: this train has booked seats.");
+                return;
+            }
+
+            System.out.println("Type yes to confirm");
+            if (!scanner.next().equalsIgnoreCase("yes")) {
+                System.out.println("Not removed.");
+                return;
+            }
+
+            if (trainService.removeTrain(trainId)) {
+                System.out.println("Train removed!");
+            } else {
+                System.out.println("Train not found!");
+            }
+        } catch (IOException ex) {
+            System.out.println("Could not remove the train.");
         }
     }
 }
