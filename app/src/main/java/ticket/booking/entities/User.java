@@ -1,5 +1,6 @@
 package ticket.booking.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.List;
 
 public class User {
@@ -24,6 +25,7 @@ public class User {
         return name;
     }
 
+    @JsonIgnore
     public String getPassword()
     {
         return password;
@@ -67,6 +69,7 @@ public class User {
         this.userId = userId;
     }
 
+    @JsonIgnore
     public String getHashedPassword() {
         return hashPassword;
     }
