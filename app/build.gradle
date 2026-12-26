@@ -40,3 +40,9 @@ application {
     // Define the main class for the application.
     mainClass = 'ticket.booking.App'
 }
+
+
+tasks.withType(JavaExec).configureEach {
+    standardInput = System.in
+    workingDir = rootDir
+}
