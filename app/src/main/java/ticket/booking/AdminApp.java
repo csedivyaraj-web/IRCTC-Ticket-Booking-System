@@ -47,6 +47,8 @@ public class AdminApp {
             System.out.println("Welcome, " + name);
 
             String option = "";
+            System.out.println("2. View trains");
+            System.out.println("3. Edit train");
             while (!option.equals("0")) {
                 System.out.println("\n1. Add train");
                 System.out.println("0. Exit");
@@ -54,7 +56,12 @@ public class AdminApp {
 
                 if (option.equals("1")) {
                     addTrain(scanner);
-                } else if (!option.equals("0")) {
+                }
+                 else if (option.equals("2")) {
+                    viewTrains();}
+                else if (option.equals("3")) {
+                    editTrain(scanner);}
+                else if (!option.equals("0")) {
                     System.out.println("Invalid option!");
                 }
             }
@@ -119,6 +126,56 @@ public class AdminApp {
             }
         } catch (NumberFormatException | DateTimeParseException ex) {
             System.out.println("Invalid number or time. Train not added.");
+        } catch (IOException ex) {
+            System.out.println("Could not save the train.");
+        }
+    }
+
+    private static void viewTrains() {
+        try {
+            for (Train t : new TrainService().getAllTrains()) {
+                System.out.println(t.getTrainId() + " | No. " + t.getTrainNo()
+                        + " | " + t.getStationTimes());
+            }
+        } catch (IOException ex) {
+            System.out.println("Could not read the trains.");
+        }
+    }
+
+    private static void editTrain(Scanner scanner) {
+        System.out.println("Train ID to edit");
+        String trainId = scanner.next();
+
+        System.out.println("1. Change train number");
+        System.out.println("2. Change a station time");
+        String choice = scanner.next();
+
+        String trainNo = null;
+        String station = null;
+        String time = null;
+
+        try {
+            if (choice.equals("1")) {
+                System.out.println("New train number");
+                trainNo = scanner.next();
+            } else if (choice.equals("2")) {
+                System.out.println("Station name");
+                station = scanner.next().toLowerCase();
+                System.out.println("New time (HH:mm)");
+                time = LocalTime.parse(scanner.next())
+                        .format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+            } else {
+                System.out.println("Invalid option!");
+                return;
+            }
+
+            if (new TrainService().updateTrain(trainId, trainNo, station, time)) {
+                System.out.println("Train updated!");
+            } else {
+                System.out.println("Train or station not found!");
+            }
+        } catch (DateTimeParseException ex) {
+            System.out.println("Invalid time!");
         } catch (IOException ex) {
             System.out.println("Could not save the train.");
         }

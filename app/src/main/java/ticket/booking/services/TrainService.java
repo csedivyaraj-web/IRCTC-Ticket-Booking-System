@@ -99,4 +99,31 @@ public class TrainService{
         objectMapper.writerWithDefaultPrettyPrinter().writeValue(new File(TRAIN_PATH), trainList);
         return true;
     }
+
+    public List<Train> getAllTrains()
+    {
+        return trainList;
+    }
+
+    // a null value means "keep the old one"
+    public boolean updateTrain(String trainId, String trainNo,
+                               String station, String time) throws IOException
+    {
+        for (Train train : trainList)
+        {
+            if (!train.getTrainId().equalsIgnoreCase(trainId)) continue;
+
+            if (trainNo != null) train.setTrainNo(trainNo);
+
+            if (station != null)
+            {
+                if (!train.getStationTimes().containsKey(station)) return false;
+                train.getStationTimes().put(station, time);
+            }
+
+            objectMapper.writerWithDefaultPrettyPrinter().writeValue(new File(TRAIN_PATH), trainList);
+            return true;
+        }
+        return false;
+    }
 }
